@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  cvs           CV[]
+  subscription  Subscription?
+}
+
+model CV {
+  id          String   @id @default(cuid())
+  title       String   @default("Nouveau CV")
+  data        Json     // Stores all CV fields (personal, experiences, education, etc.)
+  templateId  String   @default("modern")
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  isPremium   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Subscription {
+  id               String   @id @default(cuid())
+  userId           String   @unique
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stripeCustomerId String?  @unique
+  stripePriceId    String?
+  status           String?  // active, canceled, unpaid
+  expiresAt        DateTime?
+  plan             String   @default("free") // free, basic, premium
+}
